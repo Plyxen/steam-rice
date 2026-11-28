@@ -88,12 +88,12 @@ The theme is grey. **colours** on the window's look tab can tint it:
 
 Text and menus get a little of the colour. The pane borders, the logo, the brackets and the cursor in the top bar, the `>` in the game list, and Steam's buttons and bars get more. How light each thing is stays as it is in grey, so text reads as well as before. Store and community pages are not tinted.
 
-For matugen, add a template to its `config.toml`. The paths are for Linux, where Millennium keeps themes in `~/.steam/steam/steamui/skins`:
+For matugen, add a template to its `config.toml`. The paths are for Linux, where Millennium keeps themes in `~/.steam/steam/millennium/themes`:
 
 ```toml
 [templates.steam-rice]
-input_path = '~/.steam/steam/steamui/skins/steam-rice/matugen/steam-rice.json'
-output_path = '~/.steam/steam/steamui/skins/steam-rice/matugen.json'
+input_path = '~/.steam/steam/millennium/themes/steam-rice/matugen/steam-rice.json'
+output_path = '~/.steam/steam/millennium/themes/steam-rice/matugen.json'
 ```
 
 Then pick **matugen** in the window. Steam looks at `matugen.json` every few seconds while its main window is open, so it follows a new wallpaper without a restart.
