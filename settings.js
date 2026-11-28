@@ -18,7 +18,7 @@
 
     const KEY = 'steam-rice:settings';
     // the variables the sliders, the wallpaper field and the extra switches set
-    const VARS = ['--corners', '--wallpaper-dim', '--wallpaper-blur', '--wallpaper', '--hide-add-shelf', '--hide-add-game'];
+    const VARS = ['--corners', '--wallpaper-dim', '--wallpaper-blur', '--wallpaper', '--hide-add-shelf', '--hide-add-game', '--banner-hover'];
     // The two colours in use while colours are on, as {"tint": "#rrggbb", "accent": "#rrggbb"}. Gone = grey.
     // The main window writes it, every window paints with it, and mono.js looks whether it is there
     const COLOURS = 'steam-rice:colours';
@@ -431,9 +431,11 @@
         if (name === 'library') {
             const shelf = cssVar('--hide-add-shelf') === 'on';
             const game = cssVar('--hide-add-game') === 'on';
+            const banner = cssVar('--banner-hover') === 'on';
             switches.push(
                 check('v:shelf', 'hide add shelf', 'the row under the shelves on the library home. it stays while no shelf is left.', shelf, () => setVar('--hide-add-shelf', shelf ? 'off' : 'on')),
-                check('v:game', 'hide add a game', 'in the bottom bar. games → add a non-steam game still works.', game, () => setVar('--hide-add-game', game ? 'off' : 'on'))
+                check('v:game', 'hide add a game', 'in the bottom bar. games → add a non-steam game still works.', game, () => setVar('--hide-add-game', game ? 'off' : 'on')),
+                check('v:banner', 'banner under the mouse', 'a game\'s page shows its banner while the mouse is on the top of the page. for quiet and grey pictures: with steam\'s own, the banner is always there.', banner, () => setVar('--banner-hover', banner ? 'off' : 'on'))
             );
         }
         return [h('h2', { class: 'rice-title' }, name), h('p', { class: 'rice-lead' }, leads[name] || ''), fields, switches.length ? heading('switches') : null, switches];

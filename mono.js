@@ -153,11 +153,18 @@
         // Only the insides of { } are touched, and in there only colour values and the font name.
         // Selectors and everything else pass through as they are
         return css.replace(/([^{}]*)\{([^{}]*)\}/g, (all, head, body) => {
-            if (!hasColour.test(body) && !body.includes('Motiva Sans')) return all;
+            if (!hasColour.test(body) && !body.includes('Motiva Sans') && !body.includes('filter')) return all;
             if (head.includes('@font-face')) return all; // that is where Steam's font is defined, not used
             return head + '{' + body.replace(/(^|;)(\s*)([\w-]+)(\s*:)([^;]*)/g, (decl, sep, gap, prop, colon, value) => {
                 if (prop === 'font-family' || prop === 'font') {
                     return sep + gap + prop + colon + value.replace(/(["']?)Motiva Sans\1/, 'var(--rice-font, "Motiva Sans")');
+                }
+                // A blur of Steam's own (a soft copy of a picture behind an update post, a spoiler, art
+                // behind an age check) is noted in --rice-filter. rice.css sets filters on pictures, and
+                // that is how it keeps the blur. A rule that takes the blur away again clears the note
+                if (prop === 'filter') {
+                    const note = value.includes('blur(') ? value : 'initial' + (value.includes('!important') ? ' !important' : '');
+                    return decl + ';--rice-filter:' + note;
                 }
                 if (!hasColour.test(value)) return decl;
                 const role = prop.includes('background') || prop.includes('shadow') ? 'bg' : prop.startsWith('--') ? 'var' : 'fg';

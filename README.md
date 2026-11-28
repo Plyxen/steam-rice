@@ -17,7 +17,7 @@ Steam made to look like a tiling-WM Linux rice: a theme for [Millennium](https:/
 - **Terminal touches.** The open tab stands in `[brackets]` with a cursor blinking after the tabs, the open game has a `>` in front, and each shelf on the library home is a thin box with its name set into the top line. The Steam menu button wears your distro's logo: Arch by default, with nineteen others and Steam's own to pick from.
 - **Greyscale.** Steam's blue-grey is gone everywhere: library, settings, menus, downloads, friends. Only things that mean something (playing, online, danger) keep a colour, muted.
 - **Or tinted.** The settings window can give the greys a colour: one of your own, or the ones [matugen](https://github.com/InioX/matugen) takes from your wallpaper, followed live. See [Colours](#colours).
-- **Quiet pictures.** Steam's library is a wall of cover art. Here covers are black-and-white and a little darker, and show their colours while the mouse is on them. People's avatars and their frames are left in colour. A game's page shows its logo on the wallpaper instead of a banner. The "What's New" strip is hidden.
+- **Quiet pictures.** Steam's library is a wall of cover art. Here covers are black-and-white and a little darker, and show their colours while the mouse is on them. People's avatars and their frames are left in colour. A game's page shows its logo on the wallpaper instead of a banner, and a switch brings the banner back while the mouse is on it. The "What's New" strip is hidden.
 - **Nothing moves.** Menus, tabs, the bell, your name, the window buttons and Play are where Steam has them, so your hand still finds them. The tabs and menus are lowercase, and the tabs are spaced out to the width of Steam's own. "Add shelf" sits under the shelves instead of above them. The window buttons are full size with a dot drawn in them, so the corner still closes the window.
 - **Friends list and chat** have the same wallpaper, with their parts see-through and split by lines.
 - **Big Picture mode** gets the wallpaper, the greys, the font and the quiet pictures. The game the controller is on shows its colours.
@@ -27,7 +27,7 @@ Steam made to look like a tiling-WM Linux rice: a theme for [Millennium](https:/
 
 ## Light
 
-What Steam loads is about 105 KB in six files, and it adds 147 style rules to Steam's twenty thousand. The whole download, screenshots included, is about 500 KB.
+What Steam loads is about 108 KB in six files, and it adds 151 style rules to Steam's twenty thousand. The whole download, screenshots included, is about 500 KB.
 
 Steam has almost no colour variables. Its look is some eleven thousand literal colours in its own style sheets, so themes usually override them rule by rule, which gets large and breaks when Valve renames things. This theme doesn't add colour rules at all. `mono.js` reads Steam's style sheets once when Steam starts (about 0.15 s), rewrites the colours in the text, and gives every window the rewritten sheet in place of the original. Steam runs with the same number of rules as with no theme, and a Steam update needs nothing from you.
 
@@ -55,7 +55,7 @@ The easy way is inside Steam: the **rice bowl button** in the top bar, left of t
 
 - Keys: `1`-`4` pick a tab, `Tab` moves, `Space` toggles, `←` `→` move a slider, `Esc` closes.
 - What you pick there is laid over the theme settings in Millennium, not written into them. **reset defaults** (click it twice) forgets it all and hands the theme back to Millennium.
-- Four things are only in the window: sliders for corners and wallpaper dim that go finer than Millennium's three steps, a wallpaper blur slider for the look of a see-through terminal on a blurring compositor, a field for a link to your own wallpaper, and [colours](#colours).
+- Five things are only in the window: sliders for corners and wallpaper dim that go finer than Millennium's three steps, a wallpaper blur slider for the look of a see-through terminal on a blurring compositor, a field for a link to your own wallpaper, [colours](#colours), and a switch that shows a game's banner while the mouse is on the top of its page.
 - Store and community pages are web pages of their own, which the window can't reach. That one option is set in Millennium.
 
 The same options are in Millennium: open the theme's settings (the cog next to it).
@@ -75,7 +75,7 @@ The same options are in Millennium: open the theme's settings (the cog next to i
 | Hide megaphone and Big Picture buttons | on, off | |
 | Hide What's New | on, off | |
 
-A few more are at the top of `rice.css`, each with a comment: your own wallpaper (`--wallpaper`), its blur (`--wallpaper-blur`), the edge distance of the game list and bottom bar (`--inset`), and hiding "Add shelf" and "Add a Game".
+A few more are at the top of `rice.css`, each with a comment: your own wallpaper (`--wallpaper`), its blur (`--wallpaper-blur`), the edge distance of the game list and bottom bar (`--inset`), hiding "Add shelf" and "Add a Game", and the banner under the mouse (`--banner-hover`).
 
 Smaller covers are Steam's own setting: **Settings → Library → Library user interface display size → Small**.
 

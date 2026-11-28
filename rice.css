@@ -41,6 +41,7 @@
     --hide-whats-new: on; /* the news strip at the top of the library home */
     --hide-add-shelf: off; /* off | on: on hides the "Add shelf" row under the shelves, as long as one shelf is left */
     --hide-add-game: off; /* "Add a Game" in the bottom bar (Games > Add a Non-Steam Game still works) */
+    --banner-hover: off; /* off | on: with quiet or grey pictures, a game's page shows its banner while the mouse is on the top of the page */
 
     /* ---- look ---- */
     --pictures: quiet; /* quiet | grey | steam: quiet = black-and-white until the mouse is on them, grey = always, steam = as Steam has them */
@@ -650,6 +651,13 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
    Steam's library is a wall of cover art. quiet and grey turn it down so the wallpaper and the text carry
    the look: game pictures go black-and-white and a little darker, and a game's page shows its logo on the wallpaper
    instead of a banner. With quiet, a picture shows its colours while the mouse is on it */
+/* Steam blurs some pictures itself: the stretched copy of a picture behind an update post, a spoiler, art
+   behind an age check. mono.js notes such a blur in --rice-filter, on the picture and nowhere below it,
+   and the filters set here keep it. Without that they would take the blur off */
+@property --rice-filter {
+    syntax: '*';
+    inherits: false;
+}
 @container style(--pictures: quiet) or style(--pictures: grey) {
     /* People's own pictures are left alone everywhere: avatars and the frames around them */
     .DesktopUI .MainPanel img:not(.avatar, .avatarFrameImg, .PersonaAvatar),
@@ -657,7 +665,7 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
     .DesktopUI .OverlayPopup img:not(.avatar, .avatarFrameImg, .PersonaAvatar),
     .friendsui-container .FriendInGameIcon img {
         /* !important: Steam sets filters of its own on a few pictures, such as trading cards */
-        filter: grayscale(1) brightness(0.7) !important;
+        filter: var(--rice-filter,) grayscale(1) brightness(0.7) !important;
         transition: filter 0.15s;
     }
     /* The one place a person's picture goes quiet too: the friends shown on the corner of a cover.
@@ -685,7 +693,28 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
     .DesktopUI .LeftListSizableContainer :is(.Installed, .Uninstalled):hover img,
     .DesktopUI .OverlayPopup img:hover,
     .friendsui-container .friend:hover .FriendInGameIcon img {
-        filter: none !important;
+        filter: var(--rice-filter, none) !important;
+    }
+}
+/* The banner under the mouse, for those who switch it on: it fades in while the mouse is on the top of a
+   game's page, in colour with quiet pictures and grey with grey ones. The blurred copy behind the rest
+   of the page stays away */
+@container (style(--pictures: quiet) or style(--pictures: grey)) and style(--banner-hover: on) {
+    .DesktopUI .MainPanel .HeaderBackgroundImage {
+        visibility: visible;
+        opacity: 0;
+        transition: opacity 0.25s;
+    }
+    .DesktopUI .MainPanel .TopCapsule:hover > .HeaderBackgroundImage {
+        opacity: 1;
+    }
+    .DesktopUI .MainPanel .HeaderBackgroundImage > .ImgBlurBackdrop {
+        visibility: hidden;
+    }
+}
+@container style(--pictures: quiet) and style(--banner-hover: on) {
+    .DesktopUI .MainPanel .TopCapsule:hover img {
+        filter: var(--rice-filter, none) !important;
     }
 }
 
@@ -876,7 +905,7 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
 }
 @container style(--pictures: quiet) or style(--pictures: grey) {
     .GamepadMode img:not(.avatar, .avatarFrameImg, .PersonaAvatar) {
-        filter: grayscale(1) brightness(0.7) !important;
+        filter: var(--rice-filter,) grayscale(1) brightness(0.7) !important;
         transition: filter 0.15s;
     }
     /* the home screen's backdrop: a large, darkened copy of the selected game's art */
@@ -888,7 +917,7 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
     /* gpfocus is the item the controller is on */
     .GamepadMode .gpfocus img,
     .GamepadMode .LibraryItemBox:hover img {
-        filter: none !important;
+        filter: var(--rice-filter, none) !important;
     }
 }
 
