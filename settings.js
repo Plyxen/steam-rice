@@ -8,9 +8,10 @@
 // laid over them: for an option, the same options/*.css file Millennium would load is linked after
 // Millennium's; for a slider, the variable is set on the page. "reset defaults" forgets all of it.
 //
-// Colours are its own too: grey as the theme is made, one colour typed in, or the two colours that
-// matugen writes to matugen.json in the theme's folder, read again every few seconds so that Steam
-// follows the wallpaper.
+// Colours: grey as the theme is made, one colour typed in, or the two colours that matugen writes to
+// matugen.json in the theme's folder, read again every few seconds so that Steam follows the wallpaper.
+// Until colours are picked here, they follow Millennium's theme settings: its "Colours" option and the
+// two colour pickers it makes from colours.css (--rice-own-tint and --rice-own-accent).
 
 (() => {
     if (window.__riceSettings) return;
@@ -37,7 +38,7 @@
     }
     function write(s) {
         for (const k of ['opts', 'vars']) if (s[k] && !Object.keys(s[k]).length) delete s[k];
-        if (s.colours && s.colours.mode !== 'custom' && s.colours.mode !== 'matugen') delete s.colours;
+        if (s.colours && !['grey', 'custom', 'matugen'].includes(s.colours.mode)) delete s.colours;
         try {
             if (Object.keys(s).length) localStorage.setItem(KEY, JSON.stringify(s));
             else localStorage.removeItem(KEY);
@@ -160,6 +161,17 @@
         return Object.keys(s.opts || {}).length + Object.keys(s.vars || {}).length + (s.colours ? 1 : 0);
     };
 
+    // The colours picked in Millennium's theme settings, or null while its "Colours" option is Grey.
+    // Millennium puts the two pickers' values on every window's :root, and changes them there live
+    function millenniumColours() {
+        if (cssVar('--colours') !== 'custom') return null;
+        const tint = cssVar('--rice-own-tint');
+        const accent = cssVar('--rice-own-accent');
+        return HEX.test(tint) && HEX.test(accent) ? { tint, accent } : null;
+    }
+    // grey, custom or matugen: what is picked here, else what Millennium has
+    const colourMode = () => read().colours?.mode || (millenniumColours() ? 'custom' : 'grey');
+
     // what Millennium itself has picked for an option: the value whose file it loaded into this window
     function millenniumValue(cond) {
         const hrefs = [...document.querySelectorAll('link[rel=stylesheet]:not([data-rice-opt])')].map(l => l.href.split(/[?#]/)[0]);
@@ -223,7 +235,13 @@
     // Puts the colours in use in line with what is set. The main window does this, as the only one
     function syncColours() {
         const c = read().colours;
-        if (!c) setColours(null) && apply();
+        if (!c) {
+            // nothing picked here: Millennium's colours, or grey
+            if (setColours(millenniumColours())) {
+                apply();
+                if (layer) render();
+            }
+        } else if (c.mode === 'grey') setColours(null) && apply();
         else if (c.mode === 'custom') {
             const own = HEX.test(c.colour) ? c.colour : OWN_COLOUR;
             setColours({ tint: own, accent: own }) && apply();
@@ -232,8 +250,11 @@
 
     function setMode(mode) {
         const s = read();
-        if (mode === 'grey') delete s.colours;
-        else s.colours = { ...s.colours, mode };
+        // Grey is stored too, so that it wins over colours picked in Millennium. Custom starts from
+        // Millennium's accent when there is one and nothing was typed here yet
+        const mil = millenniumColours();
+        s.colours = { ...s.colours, mode };
+        if (mode === 'custom' && !HEX.test(s.colours.colour) && mil) s.colours.colour = mil.accent;
         write(s);
         // matugen with no file yet: grey until there is one
         if (mode === 'matugen' && setColours(typeof matugen === 'object' ? matugen : null)) apply();
@@ -330,7 +351,7 @@
                     row('logo', val('Logo')),
                     row('pictures', val('Pictures')),
                     row('changed', n ? n + (n === 1 ? ' option here' : ' options here') : 'nothing here'),
-                    row('colours', read().colours?.mode || 'grey'),
+                    row('colours', colourMode()),
                     // greys while the theme is grey, the tint and the accent while colours are on
                     h('div', { class: 'rice-palette' }, [0.18, 0.28, 0.4, 0.5, 0.63, 0.76, 0.88, 0.97].map((l, i) => h('span', { style: `background:oklch(from var(--rice-${i > 4 ? 'accent' : 'tint'}, #808080) ${l} min(c, ${i > 4 ? 0.13 : 0.025}) h)` })))
                 )
@@ -372,6 +393,7 @@
         }
         for (const [n, c] of conds) {
             if (n === 'Corners' || n === 'Wallpaper dim') continue; // they are sliders above
+            if (n === 'Colours') continue; // the colours row below covers it
             if (isSwitch(c)) {
                 const yes = Object.keys(c.values).find(v => v.toLowerCase() === 'yes');
                 const no = Object.keys(c.values).find(v => v.toLowerCase() === 'no');
@@ -400,15 +422,20 @@
             fields.push(h('div', { class: 'rice-field' }, h('span', { class: 'rice-label' }, 'wallpaper'), h('label', { class: 'rice-input' }, h('span', null, '>'), input), desc('a link to your own picture, starting with https://. press enter to set it.')));
 
             const col = read().colours;
-            const mode = col?.mode || 'grey';
+            const mode = colourMode();
+            const mil = !col && millenniumColours(); // custom, from Millennium's theme settings
             const says = {
                 grey: 'grey, as the theme is made.',
-                custom: 'one colour of your own: text and menus take a little of it, buttons and bars more.',
+                custom: mil
+                    ? 'the two colours picked in millennium: steam menu → millennium → themes → steam-rice → colors. a colour picked here wins over them.'
+                    : 'one colour of your own: text and menus take a little of it, buttons and bars more.',
                 matugen: 'the colours matugen takes from your wallpaper. steam follows when it changes.',
             };
             fields.push(choice('colours', 'colours', says[mode], ['grey', 'custom', 'matugen'], mode, setMode));
             const dot = c => h('i', { class: 'rice-dot', style: 'background:' + c });
-            if (mode === 'custom') {
+            if (mil) {
+                fields.push(h('div', { class: 'rice-field' }, h('span', { class: 'rice-label' }, 'millennium'), h('span', { class: 'rice-read' }, dot(mil.tint), mil.tint, ' ', dot(mil.accent), mil.accent), desc('tint and accent, as millennium\'s colour pickers have them.')));
+            } else if (mode === 'custom') {
                 const own = HEX.test(col.colour) ? col.colour : OWN_COLOUR;
                 const field = h('input', { type: 'text', spellcheck: 'false', maxlength: 7, placeholder: '#rrggbb', value: own, 'data-k': 'colour' });
                 field.addEventListener('change', () => {
@@ -740,9 +767,12 @@
     // Steam builds the top bar a moment after the window opens, and rebuilds it now and then
     place();
     setInterval(place, 1000);
-    // The window with the button keeps the colours: once at the start, then matugen.json every few
-    // seconds while that is what is picked
+    // The window with the button keeps the colours: once at the start, then every few seconds
+    // matugen.json, or Millennium's colours while nothing is picked here
     const mine = () => !!button && !document.hidden;
     setTimeout(() => button && syncColours(), 2000);
-    setInterval(() => mine() && read().colours?.mode === 'matugen' && readMatugen(), 3000);
+    setInterval(() => {
+        const c = read().colours;
+        if (mine() && (!c || c.mode === 'matugen')) syncColours();
+    }, 3000);
 })();

@@ -2,7 +2,7 @@
     "name": "steam-rice",
     "author": "Pota",
     "description": "Linux-rice look for Steam: misty wallpaper behind the library, panes split by thin lines, Iosevka, quiet black-and-white pictures. Nothing in the top bar is moved. Greyscale without extra rules: a small script recolours Steam's own style sheets.",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "tags": [
         "Dark",
         "Minimal",
@@ -17,6 +17,7 @@
         "repo_name": "steam-rice"
     },
     "Steam-WebKit": "webkit.css",
+    "RootColors": "colours.css",
     "Patches": [
         {
             "MatchRegexString": ".*",
@@ -155,6 +156,29 @@
                             ".*"
                         ],
                         "src": "options/grain-no.css"
+                    }
+                }
+            }
+        },
+        "Colours": {
+            "description": "Grey as the theme is made, or tinted with the two colours under Colors. The steam-rice window (rice bowl button, top bar) has the same choice, plus matugen, and wins when set there.",
+            "default": "Grey",
+            "tab": "Look",
+            "values": {
+                "Grey": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/colours-grey.css"
+                    }
+                },
+                "Custom": {
+                    "TargetCss": {
+                        "affects": [
+                            ".*"
+                        ],
+                        "src": "options/colours-custom.css"
                     }
                 }
             }

@@ -1,0 +1,12 @@
+:root {
+    /*
+     * @name Tint
+     * @description Used when Colours is Custom. Text, lines and menus take a little of it.
+     */
+    --rice-own-tint: #c4a7e7;
+    /*
+     * @name Accent
+     * @description Used when Colours is Custom. Buttons, bars, the logo and the pane borders take more of it.
+     */
+    --rice-own-accent: #c4a7e7;
+}
