@@ -280,10 +280,12 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
 .DesktopUI .SuperNav {
     transition: opacity 0.1s;
 }
-.DesktopUI .TopBar:has(.RootMenuButton.MenuOpen) .SuperNav {
+/* Steam's December 2026 build gives its parts generated names, and Millennium translates the readable
+   ones in this file as it serves it. Its table has no MenuOpen, so the generated name is written out */
+.DesktopUI .TopBar:has(.RootMenuButton:is(.MenuOpen, ._--XFGHAJq5c-)) .SuperNav {
     opacity: 0.22;
 }
-.DesktopUI .RootMenuBar .RootMenuButton.MenuOpen {
+.DesktopUI .RootMenuBar .RootMenuButton:is(.MenuOpen, ._--XFGHAJq5c-) {
     color: var(--fg-bright);
 }
 /* the Steam button wears a distro's logo, as the launcher on a rice's bar does. Same box, same
@@ -414,7 +416,8 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
 .DesktopUI .GameListHomeAndSearch .Bar:hover {
     background: var(--hover) !important;
 }
-.DesktopUI .GameListHomeAndSearch .Bar.Selected {
+/* BEV02P-kgMM- is this bar's own Selected, which Millennium's table misses (see MenuOpen above) */
+.DesktopUI .GameListHomeAndSearch .Bar:is(.Selected, .BEV02P-kgMM-) {
     background: var(--active) !important;
     border-color: var(--edge) !important;
 }

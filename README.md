@@ -31,7 +31,7 @@ What Steam loads is about 110 KB in six files, and it adds 151 style rules to St
 
 Steam has almost no colour variables. Its look is some eleven thousand literal colours in its own style sheets, so themes usually override them rule by rule, which gets large and breaks when Valve renames things. This theme doesn't add colour rules at all. `mono.js` reads Steam's style sheets once when Steam starts (about 0.15 s), rewrites the colours in the text, and gives every window the rewritten sheet in place of the original. Steam runs with the same number of rules as with no theme, and a Steam update needs nothing from you.
 
-`rice.css` is the rest: wallpaper, pane borders, the terminal touches and the options. `settings.js` is the settings window; its own styles are only added to the main window, when the top bar is there. It names Steam's parts by the readable class names Millennium adds (`TopBar`, `SuperNav`, `BottomBar`), not by Valve's generated ones, so it survives updates too.
+`rice.css` is the rest: wallpaper, pane borders, the terminal touches and the options. `settings.js` is the settings window; its own styles are only added to the main window, when the top bar is there. It names Steam's parts by readable class names (`TopBar`, `SuperNav`, `BottomBar`), not by Valve's generated ones, and Millennium fills in the generated name for each as it loads the theme, so it survives updates too. On Steam from December 2026 on, that takes Millennium 3.7.0 or newer.
 
 ## Install
 

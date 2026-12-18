@@ -143,7 +143,9 @@
     function greySheet(css, href, withTint) {
         tint = withTint;
         // The rewritten sheet is loaded from memory, where "/images/x.png" points nowhere: spell urls out in full
-        css = css.replace(/url\(\s*(['"]?)(?!data:|https?:|blob:|#|<)([^'")]+)\1\s*\)/g, (all, q, u) => {
+        // \x22 and \x27 are the two quote marks, here and below. Written out inside a regular expression,
+        // they make Millennium's class-name translator lose its place in this file and rename code
+        css = css.replace(/url\(\s*([\x22\x27]?)(?!data:|https?:|blob:|#|<)([^\x22\x27)]+)\1\s*\)/g, (all, q, u) => {
             try {
                 return `url(${q}${new URL(u, href).href}${q})`;
             } catch {
@@ -157,7 +159,7 @@
             if (head.includes('@font-face')) return all; // that is where Steam's font is defined, not used
             return head + '{' + body.replace(/(^|;)(\s*)([\w-]+)(\s*:)([^;]*)/g, (decl, sep, gap, prop, colon, value) => {
                 if (prop === 'font-family' || prop === 'font') {
-                    return sep + gap + prop + colon + value.replace(/(["']?)Motiva Sans\1/, 'var(--rice-font, "Motiva Sans")');
+                    return sep + gap + prop + colon + value.replace(/([\x22\x27]?)Motiva Sans\1/, 'var(--rice-font, "Motiva Sans")');
                 }
                 // A blur of Steam's own (a soft copy of a picture behind an update post, a spoiler, art
                 // behind an age check) is noted in --rice-filter. rice.css sets filters on pictures, and

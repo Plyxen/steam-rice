@@ -26,6 +26,15 @@
     const HEX = /^#[0-9a-fA-F]{6}$/;
     const OWN_COLOUR = '#c4a7e7'; // until one is typed in
 
+    // The three parts of Steam's window this script looks up. Since Steam's December 2026 build its real
+    // class names are generated ones, and Millennium translates the readable names in these strings as it
+    // serves this file, the same way it does for rice.css
+    const TOP_CONTROLS = '.DesktopUI .TopBar .TitleBarControls'; // the group with the bell and your name
+    const TOP_BUTTONS = '.Button, .AccountMenu'; // each button in it, and the account menu
+    const WEB_PAGE = '.BrowserWrapper .Browser'; // the view a store or community page is drawn in
+    // The main Steam window, whether or not its top bar was found: Millennium marks it, and its name says so
+    const isMain = () => document.documentElement.classList.contains('MillenniumWindow_MainSteamWindow') || /^SP Desktop_/.test(window.name);
+
     /* ---------------------------------------------------------------- what is stored, and applying it */
 
     function read() {
@@ -412,7 +421,9 @@
             const save = () => {
                 const v = input.value.trim();
                 if (!v) return setVar('--wallpaper', null);
-                if (!/^https:\/\/[^\s"'\\()]+$/.test(v)) {
+                // \x22 and \x27 are the two quote marks. Written out, they make Millennium's class-name
+                // translator lose its place in this file and rename the code after them, which breaks the script
+                if (!/^https:\/\/[^\s\x22\x27\\()]+$/.test(v)) {
                     input.parentElement.classList.add('bad');
                     return;
                 }
@@ -565,7 +576,7 @@
     let hidPage = false;
     function pageView(show) {
         try {
-            const el = document.querySelector('.BrowserWrapper .Browser');
+            const el = document.querySelector(WEB_PAGE);
             const there = !!el && el.getBoundingClientRect().height > 0;
             const view = window.opener?.MainWindowBrowserManager?.m_browser;
             if (!view || typeof view.SetVisible !== 'function') return;
@@ -621,7 +632,7 @@
     let button = null;
 
     function place() {
-        const bar = document.querySelector('.DesktopUI .TopBar .TitleBarControls');
+        const bar = document.querySelector(TOP_CONTROLS);
         if (!bar || !document.body) {
             if (button) {
                 button.remove();
@@ -636,7 +647,7 @@
             document.body.append(button);
         }
         // left of the first control that is actually shown
-        const first = [...bar.querySelectorAll('.Button, .AccountMenu')].map(e => e.getBoundingClientRect()).filter(r => r.width).sort((a, b) => a.left - b.left)[0] || bar.getBoundingClientRect();
+        const first = [...bar.querySelectorAll(TOP_BUTTONS)].map(e => e.getBoundingClientRect()).filter(r => r.width).sort((a, b) => a.left - b.left)[0] || bar.getBoundingClientRect();
         button.style.left = Math.round(first.left - 8 - 30) + 'px';
         button.style.top = Math.round(first.top + (first.height - 24) / 2) + 'px';
     }
@@ -767,10 +778,11 @@
     // Steam builds the top bar a moment after the window opens, and rebuilds it now and then
     place();
     setInterval(place, 1000);
-    // The window with the button keeps the colours: once at the start, then every few seconds
-    // matugen.json, or Millennium's colours while nothing is picked here
-    const mine = () => !!button && !document.hidden;
-    setTimeout(() => button && syncColours(), 2000);
+    // The main window keeps the colours: once at the start, then every few seconds matugen.json, or
+    // Millennium's colours while nothing is picked here. It does so even when the button could not be
+    // placed (a Steam update renamed the top bar), so colours picked in Millennium still apply
+    const mine = () => (!!button || isMain()) && !document.hidden;
+    setTimeout(() => (button || isMain()) && syncColours(), 2000);
     setInterval(() => {
         const c = read().colours;
         if (mine() && (!c || c.mode === 'matugen')) syncColours();

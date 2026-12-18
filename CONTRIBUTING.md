@@ -17,8 +17,9 @@ Fork the repo, make the change on a branch, and open a pull request against `mai
 The files:
 
 - `mono.js` rewrites Steam's own style sheets: blue becomes grey, or follows the colours. Colour fixes usually belong here, not in new rules.
-- `rice.css` is the rest: wallpaper, panes, the terminal touches and the options. Name Steam's parts by the readable class names Millennium adds (`TopBar`, `SuperNav`, `BottomBar`) wherever there is one, so that Steam updates don't break them.
+- `rice.css` is the rest: wallpaper, panes, the terminal touches and the options. Name Steam's parts by their readable class names (`TopBar`, `SuperNav`, `BottomBar`) wherever there is one, so that Steam updates don't break them: Steam's real names are generated ones like `d6lC1DgobB8-`, and Millennium swaps them in when it serves the file. Where Millennium has no entry for a name (`MenuOpen` is one), write the generated name next to it, `:is(.MenuOpen, ._--XFGHAJq5c-)`, with a comment saying why.
 - `settings.js` is the steam-rice window. It builds its list from `skin.json`, so a new option shows there without changes here.
+- In both scripts, **no quote marks inside a regular expression**: write `\x22` for `"` and `\x27` for `'`. Millennium swaps class names in theme scripts too, in every string. A quote mark inside `/…/` makes it lose track of where strings start, and it then renames ordinary code after that point (`.blur()` turned into `.hxxrDeXoxWQ-()`), so the script no longer loads: no rice bowl button, no colours. That was 1.6.0 on Steam's December 2026 build.
 - An option is an `options/<name>-<value>.css` file per choice, each setting one variable with `!important`, plus an entry under `Conditions` in `skin.json`. `rice.css` reads the variable with `@container style(--name: value)`.
 
 What the theme keeps to:
@@ -30,7 +31,7 @@ What the theme keeps to:
 
 ## Trying a change
 
-Copy the repo's files into `<Steam>/millennium/themes/steam-rice` (keep a copy of yours first), and pick the theme in Millennium. To look inside Steam, start it with `-cef-enable-debugging` and open `http://localhost:8080` in a Chromium browser: every Steam window is listed there with its own DevTools.
+Copy the repo's files into `<Steam>/millennium/themes/steam-rice` (keep a copy of yours first), and pick the theme in Millennium. To look inside Steam, start it with `-dev` (before Millennium 3.7: `-cef-enable-debugging`) and open `http://localhost:8080` in a Chromium browser: every Steam window is listed there with its own DevTools.
 
 Check the main window, a game's page, and Big Picture if your change can reach it.
 
