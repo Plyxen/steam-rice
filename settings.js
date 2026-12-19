@@ -416,7 +416,8 @@
         }
         if (name === 'look') {
             const stored = read().vars?.['--wallpaper'] || '';
-            const url = /^url\("(.*)"\)$/.exec(stored)?.[1] || '';
+            // \x22 is the quote mark, written this way for the reason given a few lines down
+            const url = /^url\(\x22(.*)\x22\)$/.exec(stored)?.[1] || '';
             const input = h('input', { type: 'text', spellcheck: 'false', placeholder: 'https://… link to a picture (empty = the misty forest)', value: url, 'data-k': 'wallpaper' });
             const save = () => {
                 const v = input.value.trim();
