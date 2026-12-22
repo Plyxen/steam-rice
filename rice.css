@@ -29,6 +29,7 @@
 
     --lowercase-tabs: on; /* off | on: store library community instead of STORE LIBRARY COMMUNITY */
     --tab-spacing: 0.144em; /* widens the tabs' letters. Tuned so each tab starts where Steam's own does */
+    --menu-spacing: 0.05em; /* the same for the menus above them. settings.js sets both anew for a font typed in there */
     --window-dots: on; /* off | on: a dot in each window button instead of - [] x. It lights up under the mouse */
     --dot-size: 13px;
 
@@ -269,7 +270,7 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
 
 .DesktopUI .RootMenuBar .RootMenuButton {
     color: var(--fg-dim);
-    letter-spacing: 0.05em; /* same idea as the tabs below: keeps Help where Steam has it */
+    letter-spacing: var(--menu-spacing); /* same idea as the tabs below: keeps Help where Steam has it */
     text-transform: lowercase;
 }
 .DesktopUI .RootMenuBar .RootMenuButton:hover {

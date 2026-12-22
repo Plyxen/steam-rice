@@ -7,6 +7,7 @@
 // It doesn't touch Millennium's own settings. What you pick here is kept in Steam's local storage and
 // laid over them: for an option, the same options/*.css file Millennium would load is linked after
 // Millennium's; for a slider, the variable is set on the page. "reset defaults" forgets all of it.
+// A wallpaper picked from the computer is kept there too, made smaller first. It is not sent anywhere.
 //
 // Colours: grey as the theme is made, one colour typed in, or the two colours that matugen writes to
 // matugen.json in the theme's folder, read again every few seconds so that Steam follows the wallpaper.
@@ -19,7 +20,12 @@
 
     const KEY = 'steam-rice:settings';
     // the variables the sliders, the wallpaper field and the extra switches set
-    const VARS = ['--corners', '--wallpaper-dim', '--wallpaper-blur', '--wallpaper', '--hide-add-shelf', '--hide-add-game', '--banner-hover'];
+    const VARS = ['--corners', '--wallpaper-dim', '--wallpaper-blur', '--wallpaper', '--font', '--hide-add-shelf', '--hide-add-game', '--banner-hover'];
+    // A wallpaper picked from the computer, as a data: address. It has a place of its own, so that the
+    // settings stay small: they only hold its name and when it was picked, as {"name": "...", "at": 1}
+    const PICTURE = 'steam-rice:picture';
+    // Steam keeps things of its own in the same storage, which holds about five million characters
+    const PICTURE_ROOM = 1500000;
     // The two colours in use while colours are on, as {"tint": "#rrggbb", "accent": "#rrggbb"}. Gone = grey.
     // The main window writes it, every window paints with it, and mono.js looks whether it is there
     const COLOURS = 'steam-rice:colours';
@@ -49,6 +55,7 @@
         for (const k of ['opts', 'vars']) if (s[k] && !Object.keys(s[k]).length) delete s[k];
         if (s.colours && !['grey', 'custom', 'matugen'].includes(s.colours.mode)) delete s.colours;
         try {
+            if (!s.picture) localStorage.removeItem(PICTURE);
             if (Object.keys(s).length) localStorage.setItem(KEY, JSON.stringify(s));
             else localStorage.removeItem(KEY);
         } catch {}
@@ -73,6 +80,29 @@
         } catch {
             return false;
         }
+    }
+
+    function storedPicture() {
+        try {
+            const p = localStorage.getItem(PICTURE);
+            return p && /^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(p) ? p : null;
+        } catch {
+            return null;
+        }
+    }
+    let shown = null; // which picked picture this page has on, by its "at"
+
+    // The tabs and menus in the top bar stay where Steam has them because rice.css spaces out Iosevka's
+    // letters, which are 0.5em wide. A font typed in needs a spacing of its own, one that makes its letters
+    // take the same room: variable, weight, room for a letter in em, the words it is measured on
+    const SPACING = [
+        ['--tab-spacing', 600, 0.5 + 0.144, 'storelibrarycommunity'],
+        ['--menu-spacing', 400, 0.5 + 0.05, 'steamviewfriendsgameshelp'],
+    ];
+    function spacing(font, weight, room, words) {
+        const pen = document.createElement('canvas').getContext('2d');
+        pen.font = `${weight} 100px ${font}, sans-serif`;
+        return (room - pen.measureText(words).width / 100 / words.length).toFixed(3) + 'em';
     }
 
     // the theme's files are served from wherever rice.css came from
@@ -114,9 +144,20 @@
             for (const l of mine.values()) l.remove();
         }
         const root = document.documentElement;
+        const at = s.picture?.at || null;
+        if (at !== shown) {
+            const p = at && storedPicture();
+            if (p) root.style.setProperty('--wallpaper', `url("${p}")`, 'important');
+            shown = p ? at : null;
+        }
         for (const v of VARS) {
+            if (v === '--wallpaper' && shown) continue; // the picked picture is on
             if (typeof vars[v] === 'string') root.style.setProperty(v, vars[v], 'important');
             else root.style.removeProperty(v);
+        }
+        for (const [name, weight, room, words] of SPACING) {
+            if (vars['--font']) root.style.setProperty(name, spacing(vars['--font'], weight, room, words), 'important');
+            else root.style.removeProperty(name);
         }
         const c = colours();
         if (c) {
@@ -167,7 +208,7 @@
     const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const changed = () => {
         const s = read();
-        return Object.keys(s.opts || {}).length + Object.keys(s.vars || {}).length + (s.colours ? 1 : 0);
+        return Object.keys(s.opts || {}).length + Object.keys(s.vars || {}).length + (s.colours ? 1 : 0) + (s.picture ? 1 : 0);
     };
 
     // The colours picked in Millennium's theme settings, or null while its "Colours" option is Grey.
@@ -197,6 +238,7 @@
         // picking what Millennium already has needs nothing stored
         if (value === millenniumValue(cond)) delete s.opts[name];
         else s.opts[name] = { value, src: cond.values[value].TargetCss.src };
+        if (name === 'Font' && s.vars) delete s.vars['--font']; // instead of a font typed in
         write(s);
         apply();
         render();
@@ -209,6 +251,83 @@
         write(s);
         apply();
         render();
+    }
+
+    /* ---- your own wallpaper and font ---- */
+
+    let pictureNote = ''; // what went wrong with the last picture, or that it is being read
+
+    // a link, or null for the wallpaper the theme comes with. Either takes the place of a picked picture
+    function setLink(link) {
+        const s = read();
+        delete s.picture;
+        write(s);
+        pictureNote = '';
+        setVar('--wallpaper', link && `url("${link}")`);
+    }
+
+    // The largest and best copy that fits. Drawing it anew also leaves out what a photo's file says
+    // about where and when it was taken
+    async function shrink(file) {
+        const img = await createImageBitmap(file);
+        try {
+            for (const [side, quality] of [[3840, 0.85], [2560, 0.85], [2560, 0.7], [1920, 0.7], [1280, 0.6]]) {
+                const k = Math.min(1, side / Math.max(img.width, img.height));
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(img.width * k));
+                c.height = Math.max(1, Math.round(img.height * k));
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                const data = c.toDataURL('image/webp', quality);
+                if (data.length <= PICTURE_ROOM) return data;
+            }
+        } finally {
+            img.close();
+        }
+        return null;
+    }
+
+    async function setPicture(file) {
+        pictureNote = 'reading the picture…';
+        render();
+        let data = null;
+        try {
+            data = await shrink(file);
+        } catch {}
+        pictureNote = data ? '' : 'steam could not read that file. jpg, png and webp work.';
+        if (data) {
+            try {
+                localStorage.setItem(PICTURE, data);
+                const s = read();
+                if (s.vars) delete s.vars['--wallpaper'];
+                s.picture = { name: file.name.slice(0, 80), at: Date.now() };
+                write(s);
+                apply();
+            } catch {
+                pictureNote = 'there is no room left in steam\'s storage for it.';
+            }
+        }
+        render();
+    }
+
+    let picker = null; // kept while its dialog is open
+    function choosePicture() {
+        picker = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/avif,image/bmp,image/gif' });
+        picker.addEventListener('change', () => picker.files[0] && setPicture(picker.files[0]));
+        picker.click();
+    }
+
+    // the font typed in, without its quote marks
+    const ownFont = () => /^\x22(.*)\x22$/.exec(read().vars?.['--font'] || '')?.[1] || '';
+
+    // A page can't ask whether a font is installed. But text set in "that font, else a common one" is as
+    // wide as in the common one alone when it isn't. Three common ones, as the font may be one of them
+    function hasFont(name) {
+        const pen = document.createElement('canvas').getContext('2d');
+        const width = f => {
+            pen.font = '72px ' + f;
+            return pen.measureText('mmmmmmlli10OWgq@# ÁűЖ').width;
+        };
+        return ['monospace', 'serif', 'sans-serif'].some(f => width(`"${name}", ${f}`) !== width(f));
     }
 
     /* ---- colours ---- */
@@ -356,7 +475,7 @@
                     h('div', { class: 'rice-rule' }, '----------'),
                     row('version', skin.version || '-'),
                     row('for', 'steam + millennium'),
-                    row('font', val('Font')),
+                    row('font', ownFont() || val('Font')),
                     row('logo', val('Logo')),
                     row('pictures', val('Pictures')),
                     row('changed', n ? n + (n === 1 ? ' option here' : ' options here') : 'nothing here'),
@@ -375,6 +494,49 @@
                 h('li', null, 'new versions arrive under millennium → updates.')
             ),
         ];
+    }
+
+    function fontField(own) {
+        const input = h('input', { type: 'text', spellcheck: 'false', maxlength: 80, placeholder: 'a font on this computer, like JetBrains Mono', value: own, 'data-k': 'font' });
+        const says = desc('the name of any installed font. press enter to set it, empty it to go back. store and community pages keep the font set in millennium.');
+        input.addEventListener('change', () => {
+            const v = input.value.trim().replace(/\s+/g, ' ');
+            if (!v) return setVar('--font', null);
+            // \x22 and \x27 are the two quote marks. Written out, they make Millennium's class-name
+            // translator lose its place in this file and rename the code after them, which breaks the script
+            if (/[\x22\x27\\;{}(),<>]/.test(v) || !hasFont(v)) {
+                input.parentElement.classList.add('bad');
+                says.textContent = 'steam can\'t find a font with that name. type it as other programs list it. for a font installed just now, restart steam first.';
+                return;
+            }
+            setVar('--font', `"${v}"`);
+        });
+        return h('div', { class: 'rice-field' }, h('span', { class: 'rice-label' }, 'own font'), h('label', { class: 'rice-input' }, h('span', null, '>'), input), says);
+    }
+
+    function wallpaperField() {
+        const s = read();
+        const url = /^url\(\x22(.*)\x22\)$/.exec(s.vars?.['--wallpaper'] || '')?.[1] || '';
+        const input = h('input', { type: 'text', spellcheck: 'false', placeholder: s.picture ? 'https://… or a link instead' : 'https://… link to a picture (empty = the misty forest)', value: url, 'data-k': 'wallpaper' });
+        input.addEventListener('change', () => {
+            const v = input.value.trim();
+            if (v && !/^https:\/\/[^\s\x22\x27\\()]+$/.test(v)) return input.parentElement.classList.add('bad');
+            setLink(v || null);
+        });
+        return h(
+            'div',
+            { class: 'rice-field' },
+            h('span', { class: 'rice-label' }, 'wallpaper'),
+            h('label', { class: 'rice-input' }, h('span', null, '>'), input),
+            h(
+                'div',
+                { class: 'rice-seg rice-under' },
+                h('button', { class: 'rice-opt', 'data-k': 'picture', onclick: choosePicture }, 'choose a picture…'),
+                s.picture && h('span', { class: 'rice-read rice-name' }, s.picture.name),
+                s.picture && h('button', { class: 'rice-opt', 'data-k': 'picture-off', onclick: () => setLink(null) }, 'remove')
+            ),
+            desc(pictureNote || 'a link starting with https:// (press enter to set it), or a picture from this computer. steam keeps a copy of the picture: nothing is uploaded, and you can move or delete the file.')
+        );
     }
 
     function pane(name) {
@@ -411,27 +573,13 @@
             } else if (webOnly(c)) {
                 fields.push(choice('o:' + n, n, 'web pages are out of this window\'s reach: set this one in millennium\'s theme settings.', Object.keys(c.values), millenniumValue(c), () => {}, true));
             } else {
-                fields.push(choice('o:' + n, n, c.description, Object.keys(c.values), current(n, c), v => pick(n, c, v)));
+                const own = n === 'Font' && ownFont();
+                fields.push(choice('o:' + n, n, c.description, Object.keys(c.values), own ? null : current(n, c), v => pick(n, c, v)));
+                if (n === 'Font') fields.push(fontField(own));
             }
         }
         if (name === 'look') {
-            const stored = read().vars?.['--wallpaper'] || '';
-            // \x22 is the quote mark, written this way for the reason given a few lines down
-            const url = /^url\(\x22(.*)\x22\)$/.exec(stored)?.[1] || '';
-            const input = h('input', { type: 'text', spellcheck: 'false', placeholder: 'https://… link to a picture (empty = the misty forest)', value: url, 'data-k': 'wallpaper' });
-            const save = () => {
-                const v = input.value.trim();
-                if (!v) return setVar('--wallpaper', null);
-                // \x22 and \x27 are the two quote marks. Written out, they make Millennium's class-name
-                // translator lose its place in this file and rename the code after them, which breaks the script
-                if (!/^https:\/\/[^\s\x22\x27\\()]+$/.test(v)) {
-                    input.parentElement.classList.add('bad');
-                    return;
-                }
-                setVar('--wallpaper', `url("${v}")`);
-            };
-            input.addEventListener('change', save);
-            fields.push(h('div', { class: 'rice-field' }, h('span', { class: 'rice-label' }, 'wallpaper'), h('label', { class: 'rice-input' }, h('span', null, '>'), input), desc('a link to your own picture, starting with https://. press enter to set it.')));
+            fields.push(wallpaperField());
 
             const col = read().colours;
             const mode = colourMode();
@@ -540,6 +688,7 @@
             return render();
         }
         resetArmed = false;
+        pictureNote = '';
         write({});
         setColours(null);
         apply();
@@ -597,6 +746,7 @@
         style();
         pageView(false);
         resetArmed = false;
+        pictureNote = '';
         layer = h('div', { class: 'rice-layer', onmousedown: e => e.target === layer && close() });
         win = null;
         document.body.append(layer);
@@ -735,6 +885,8 @@
 .rice-field .rice-desc { grid-column: 2; }
 .rice-field.locked .rice-seg { opacity: 0.45; }
 .rice-seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.rice-under { grid-column: 2; align-items: center; margin: 3px 0; }
+.rice-name { max-width: 34ch; margin: 0 4px 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rice-opt { padding: 1px 9px; border: 1px solid var(--r-line); border-radius: var(--r-radius); background: none; color: var(--r-t4); }
 .rice-opt:hover:not(:disabled) { border-color: var(--r-border); color: var(--r-t2); }
 .rice-opt[aria-checked='true'] { border-color: var(--r-sel); background: var(--r-sel); color: var(--r-sel-text); font-weight: 600; }

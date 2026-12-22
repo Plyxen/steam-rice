@@ -55,14 +55,14 @@ The easy way is inside Steam: the **rice bowl button** in the top bar, left of t
 
 - Keys: `1`-`4` pick a tab, `Tab` moves, `Space` toggles, `←` `→` move a slider, `Esc` closes.
 - What you pick there is laid over the theme settings in Millennium, not written into them. **reset defaults** (click it twice) forgets it all and hands the theme back to Millennium.
-- Five things are only in the window: sliders for corners and wallpaper dim that go finer than Millennium's three steps, a wallpaper blur slider for the look of a see-through terminal on a blurring compositor, a field for a link to your own wallpaper, [matugen colours](#colours), and a switch that shows a game's banner while the mouse is on the top of its page.
+- Six things are only in the window: sliders for corners and wallpaper dim that go finer than Millennium's three steps, a wallpaper blur slider for the look of a see-through terminal on a blurring compositor, [your own wallpaper and font](#your-own-wallpaper-and-font), [matugen colours](#colours), and a switch that shows a game's banner while the mouse is on the top of its page.
 - Store and community pages are web pages of their own, which the window can't reach. That one option is set in Millennium.
 
 The same options are in Millennium: open the theme's settings (the cog next to it).
 
 | Option | Choices | |
 | --- | --- | --- |
-| Font | Iosevka, Steam | |
+| Font | Iosevka, Steam | For any other font, see [below](#your-own-wallpaper-and-font). |
 | Corners | Sharp, Small, Round | |
 | Pane borders | on, off | A thin border around every pane. Off gives plain lines. |
 | Wallpaper dim | Light, Medium, Heavy | Go heavier if text is hard to read. |
@@ -79,6 +79,13 @@ The same options are in Millennium: open the theme's settings (the cog next to i
 A few more are at the top of `rice.css`, each with a comment: your own wallpaper (`--wallpaper`), its blur (`--wallpaper-blur`), the edge distance of the game list and bottom bar (`--inset`), hiding "Add shelf" and "Add a Game", and the banner under the mouse (`--banner-hover`).
 
 Smaller covers are Steam's own setting: **Settings → Library → Library user interface display size → Small**.
+
+### Your own wallpaper and font
+
+Both are on the look tab of the steam-rice window.
+
+- **Wallpaper:** paste a link that starts with `https://`, or click **choose a picture…** and pick one from your computer. Steam keeps a copy, made smaller if it is a big one. Nothing is uploaded, and theme updates leave it alone.
+- **Own font:** type the name of any font installed on your computer, as other programs list it. Steam's store and community pages keep the font set in Millennium.
 
 ### Colours
 
