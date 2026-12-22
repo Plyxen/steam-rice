@@ -540,9 +540,15 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
 .DesktopUI .MainPanel {
     box-shadow: -1px 0 0 var(--line);
 }
+/* Since Steam's December 2026 build a page is a box with the scrolling part in a second box inside it, and
+   each can have a background. _4jbG0oe2QO4- is the library home's outer box, which Millennium's table
+   misses (see MenuOpen above) */
 .DesktopUI .MainPanel .AppDetailsTransitionGroup,
 .DesktopUI .MainPanel .AppDetailsMain > .Container,
+.DesktopUI .MainPanel .AppDetailsMain > .OuterContainer,
+.DesktopUI .MainPanel .AppDetailsMain .ScrollContainer,
 .DesktopUI .MainPanel .AppDetailsMain .Body,
+.DesktopUI .MainPanel ._4jbG0oe2QO4-,
 .DesktopUI .MainPanel .LibraryHome,
 .DesktopUI .MainPanel .UpdatesContainer {
     background: none !important;
