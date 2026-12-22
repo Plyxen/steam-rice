@@ -598,22 +598,24 @@ html.friendsui-container body:not(.ContextMenuPopupBody),
     background: none !important;
 }
 
-/* Play, Install, Update: one light button with dark text. Running and queued states keep Steam's (muted) colour */
-.DesktopUI .PlayButtonContainer:is(.Green, .Blue) :is(.PlayButton, .MenuButton, .StreamingSelector) {
+/* Play, Install, Update: one light button with dark text. Stop, Cancel and Pause keep Steam's (muted) colour, and
+   so does a button that can't be pressed. Steam only marks Play (Green), so the others are told apart by their icon */
+.DesktopUI .PlayButtonContainer:not(.Disabled, :has(.SVGIcon_X_Line, .SVGIcon_Pause)) :is(.PlayButton, .MenuButton, .StreamingSelector) {
     background: var(--button) !important;
     color: var(--ink) !important;
     box-shadow: none !important;
     text-shadow: none !important;
 }
-.DesktopUI .PlayButtonContainer:is(.Green, .Blue) .PlayButton:hover {
+.DesktopUI .PlayButtonContainer:not(.Disabled, :has(.SVGIcon_X_Line, .SVGIcon_Pause)) .PlayButton:hover {
     background: var(--button-hover) !important;
 }
-.DesktopUI .PlayButtonContainer:is(.Green, .Blue) .ButtonText {
+.DesktopUI .PlayButtonContainer:not(.Disabled, :has(.SVGIcon_X_Line, .SVGIcon_Pause)) .ButtonText {
     color: var(--ink) !important;
     text-shadow: none !important;
 }
-.DesktopUI .PlayButtonContainer:is(.Green, .Blue) .SVGIcon_Button,
-.DesktopUI .PlayButtonContainer:is(.Green, .Blue) .StreamingSelector polygon {
+.DesktopUI .PlayButtonContainer:not(.Disabled, :has(.SVGIcon_X_Line, .SVGIcon_Pause)) .PlayButton svg,
+.DesktopUI .PlayButtonContainer:not(.Disabled, :has(.SVGIcon_X_Line, .SVGIcon_Pause)) .StreamingSelector polygon {
+    color: var(--ink) !important;
     fill: var(--ink) !important;
 }
 
